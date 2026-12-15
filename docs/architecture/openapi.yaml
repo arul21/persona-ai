@@ -1,0 +1,104 @@
+openapi: 3.1.0
+info:
+  title: AVBP API
+  version: 0.1.0
+  description: Conversation foundation only. No banking operations are exposed.
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      operationId: getApiHealth
+      summary: API liveness
+      responses:
+        '200':
+          description: Service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status: { type: string, const: ok }
+                  service: { type: string, const: api }
+  /v1/sessions:
+    post:
+      operationId: createConversationSession
+      summary: Create a tenant-scoped conversation session
+      security: [{ tenantContext: [] }]
+      responses:
+        '201':
+          description: Session created with a 30 minute expiry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessionId, expiresAt]
+                properties:
+                  sessionId: { type: string }
+                  expiresAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Error' }
+  /v1/sessions/{sessionId}/messages:
+    post:
+      operationId: sendCustomerMessage
+      summary: Submit a message and receive the deterministic AI foundation response
+      security: [{ tenantContext: [] }]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 128 }
+        - name: X-Correlation-ID
+          in: header
+          required: false
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string, minLength: 1, maxLength: 4000 }
+      responses:
+        '200':
+          description: Mock AI response
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reply, correlationId]
+                properties:
+                  reply: { type: string }
+                  correlationId: { type: string }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    tenantContext:
+      type: http
+      scheme: bearer
+      description: Signed and expiring tenant context issued only by the trusted identity boundary.
+  responses:
+    Error:
+      description: Structured error with a safe message and correlation identifier
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code, message]
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+                  correlationId: { type: string }

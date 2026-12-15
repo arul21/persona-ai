@@ -1,0 +1,23 @@
+{
+  "name": "@avbp/api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=../../.env --env-file=../../.env.local --import tsx --watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:indexes": "node --env-file=../../.env --import tsx src/db/ensure-indexes.ts",
+    "start": "node --env-file=../../.env --env-file=../../.env.local dist/server.js",
+    "test": "node --import tsx --test test/*.test.ts",
+    "test:integration": "node --env-file=../../.env.local --import tsx --test integration/*.test.ts"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "mongoose": "9.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.5",
+    "@types/node": "24.10.4"
+  }
+}

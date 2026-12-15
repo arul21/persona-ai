@@ -1,0 +1,29 @@
+{
+  "name": "avbp",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev:kiosk": "pnpm --filter @avbp/kiosk-web dev",
+    "dev:api": "pnpm --filter @avbp/api dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @avbp/api test && cd services/ai-service && uv run --frozen pytest",
+    "test:integration": "pnpm --filter @avbp/api test:integration",
+    "lint": "eslint .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.2",
+    "@types/node": "24.10.4",
+    "eslint": "9.39.2",
+    "globals": "16.5.0",
+    "prettier": "3.7.4",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.50.0"
+  }
+}
