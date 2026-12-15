@@ -7,6 +7,7 @@ import {
 } from './components/ConversationScreen';
 import { SessionEndScreen } from './components/SessionEndScreen';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { PresenceDevelopmentPage } from './presence/PresenceDevelopmentPage';
 
 type Screen = 'welcome' | 'conversation' | 'ended';
 type Mode = 'api' | 'demo';
@@ -21,6 +22,14 @@ function assistantGreeting(): ChatMessage {
 }
 
 export function App() {
+  if (import.meta.env.DEV && window.location.pathname === '/dev/presence') {
+    return <PresenceDevelopmentPage />;
+  }
+
+  return <KioskApp />;
+}
+
+function KioskApp() {
   const [screen, setScreen] = useState<Screen>('welcome');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [session, setSession] = useState<ConversationSession | null>(null);

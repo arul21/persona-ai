@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://avbp.local/schemas/stt-benchmark-manifest-v2.json",
+  "title": "AVBP STT benchmark manifest v2",
+  "type": "object",
+  "required": ["schema_version", "samples"],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "samples": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/sample" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sample": {
+      "type": "object",
+      "required": [
+        "sample_id",
+        "audio_path",
+        "language",
+        "duration_seconds",
+        "reference_transcript",
+        "reference_verified",
+        "consent_status",
+        "source"
+      ],
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "audio_path": { "type": "string", "minLength": 1 },
+        "language": { "const": "id" },
+        "duration_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 30
+        },
+        "reference_transcript": { "type": "string", "minLength": 1 },
+        "reference_verified": { "const": true },
+        "consent_status": { "const": "explicitly_approved" },
+        "source": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

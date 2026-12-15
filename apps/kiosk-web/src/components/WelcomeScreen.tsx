@@ -131,6 +131,9 @@ export function WelcomeScreen({
       <footer className="page-footer">
         <span>© Bank Nusantara · Demonstrasi AVBP</span>
         <span>Informasi dalam sesi ini bersifat simulasi</span>
+        {import.meta.env.DEV && (
+          <a href="/dev/presence">Buka deteksi kehadiran (dev)</a>
+        )}
       </footer>
     </main>
   );

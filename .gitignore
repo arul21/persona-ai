@@ -6,6 +6,7 @@ coverage/
 .env.*
 !.env.example
 .venv/
+services/ai-service/.local/
 __pycache__/
 *.py[cod]
 *.tsbuildinfo

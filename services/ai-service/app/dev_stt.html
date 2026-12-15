@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AVBP Local STT Test</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        background: #f4f7fa;
+        color: #17212b;
+      }
+      body {
+        max-width: 720px;
+        margin: 3rem auto;
+        padding: 0 1rem;
+      }
+      main {
+        padding: 2rem;
+        background: white;
+        border: 1px solid #d9e1e8;
+        border-radius: 12px;
+      }
+      label {
+        display: block;
+        margin: 1rem 0 0.35rem;
+        font-weight: 650;
+      }
+      input,
+      button {
+        font: inherit;
+      }
+      input[type='password'],
+      input[type='file'] {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 0.7rem;
+      }
+      button {
+        margin-top: 1rem;
+        padding: 0.7rem 1rem;
+        cursor: pointer;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #f4f7fa;
+        padding: 1rem;
+        min-height: 3rem;
+      }
+      .hint {
+        color: #526170;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>AVBP Local STT Test</h1>
+      <p class="hint">
+        Audio dikirim hanya ke AI Service lokal ini. File diproses sementara dan
+        tidak disimpan.
+      </p>
+      <form id="form">
+        <label for="token">Token internal AI Service</label>
+        <input id="token" type="password" autocomplete="off" required />
+        <label for="audio"
+          >Audio WAV, WebM, Ogg, atau MP4 (maks. 5 MB / 30 detik)</label
+        >
+        <input
+          id="audio"
+          type="file"
+          accept="audio/wav,audio/x-wav,audio/webm,audio/ogg,audio/mp4,audio/m4a"
+          required
+        />
+        <button id="submit" type="submit">Transkripsikan</button>
+      </form>
+      <h2>Status</h2>
+      <pre id="status" role="status">Siap</pre>
+      <h2>Transkrip</h2>
+      <pre id="transcript">—</pre>
+      <h2>Detail</h2>
+      <pre id="details">—</pre>
+    </main>
+    <script>
+      const form = document.querySelector('#form');
+      const status = document.querySelector('#status');
+      const transcript = document.querySelector('#transcript');
+      const details = document.querySelector('#details');
+      const submit = document.querySelector('#submit');
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const file = document.querySelector('#audio').files[0];
+        status.textContent = 'Memproses audio…';
+        transcript.textContent = '—';
+        details.textContent = '—';
+        submit.disabled = true;
+        try {
+          const response = await fetch('/dev/stt/transcribe', {
+            method: 'POST',
+            headers: {
+              authorization: `Bearer ${document.querySelector('#token').value}`,
+              'content-type': file.type || 'application/octet-stream',
+            },
+            body: file,
+          });
+          const result = await response.json();
+          if (!response.ok)
+            throw new Error(result.error?.message || 'Transkripsi gagal');
+          status.textContent = 'Berhasil';
+          transcript.textContent = result.transcribedText;
+          details.textContent = `Model: ${result.model}\nBahasa: ${result.language}\nDurasi proses: ${result.durationSeconds.toFixed(3)} detik`;
+        } catch (error) {
+          status.textContent = `Gagal: ${error.message}`;
+        } finally {
+          submit.disabled = false;
+          document.querySelector('#token').value = '';
+        }
+      });
+    </script>
+  </body>
+</html>
